@@ -10,7 +10,67 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script defer src="charts.js"></script>
-  <link rel="stylesheet" href="hands.css">
+  <style id="hands-inline">
+/* ---- Virtual hand (2D) ---- */
+#hand{position:fixed;left:0;top:0;width:100px;height:165px;transform-origin:0 0;z-index:9999;pointer-events:none;opacity:0}
+#hand .hand-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#held{position:absolute;left:22px;top:2px;width:56px;height:56px;transform-origin:50% 60%;transition:transform .35s}
+#held svg{width:100%;height:100%}
+.hand-svg .f,.hand-svg .pm,.hand-svg .th{fill:#f5cfa8;stroke:#d9a77c;stroke-width:1.3}
+.hand-svg .f{transform-box:fill-box;transform-origin:50% 100%;transition:transform .25s}
+.hand-svg .th{transition:transform .25s;transform-origin:30px 100px}
+#hand[data-pose=grab] .f{transform:scaleY(.5)}
+#hand[data-pose=grab] .th{transform:rotate(30deg)}
+#hand[data-pose=point] .f:not(.f1){transform:scaleY(.5)}
+#pourStream{position:fixed;width:4px;border-radius:2px;opacity:0;z-index:9998;pointer-events:none;transition:opacity .25s}
+#smpLiq,#kclLiq{transition:y .9s,height .9s}
+.svg-btn.pressed rect{filter:brightness(1.6)}
+#socket.live rect:first-child{fill:#2e7d32}
+/* ---- Apparatus intro & shelf ---- */
+.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}
+.app-card{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--border-glass);border-radius:12px;background:rgba(20,30,42,.7)}
+.app-card svg{width:56px;height:56px;flex:none;background:rgba(255,255,255,.06);border-radius:10px}
+.app-card p{margin:2px 0 0;font-size:.88rem;color:var(--ink-soft)}
+.shelf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hint-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:#10202b;color:var(--gold);font:italic 700 1.4rem "Cormorant Garamond",serif;cursor:pointer}
+.hint-btn.shine{animation:shine 1s ease-in-out infinite alternate;background:var(--gold);color:#161004}
+@keyframes shine{from{box-shadow:0 0 4px 0 #f5b041}to{box-shadow:0 0 22px 8px #ffd166}}
+.hint-box{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--gold-soft);border-left:4px solid var(--gold)}
+.shelf-msg{min-height:1.4em;color:var(--danger);font-weight:600;margin:6px 0}
+.shelf{padding:8px 12px;border-radius:12px;background:#2a1d14}
+.shelf-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:10px 0 0;border-bottom:12px solid #8d6e63;margin-bottom:8px}
+.shelf-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:2px solid transparent;border-radius:10px;background:rgba(255,255,255,.06);color:#f1e6dc;font:600 .74rem "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:.2s}
+.shelf-item svg{width:54px;height:54px}
+.shelf-item:hover{border-color:var(--aqua)}
+.shelf-item.lifted{opacity:.35}
+.shelf-item.picked{opacity:.45;border-color:var(--success)}
+.shelf-item.glow{animation:shine .8s ease-in-out infinite alternate;border-color:var(--gold)}
+.tray-wrap{margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:30px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(52,211,153,.15);font-size:.8rem}
+.chip svg{width:24px;height:24px}
+@media(max-width:700px){.shelf-row{grid-template-columns:repeat(3,1fr)}}
+/* ---- Procedure: one font everywhere, bold & big headings ---- */
+.proc-doc p,.proc-doc li,.proc-doc td,.proc-doc th{font-size:1rem;font-weight:400;line-height:1.7;color:var(--ink-soft)}
+.proc-doc h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.5rem;font-weight:700;color:#fff;margin:0 0 10px}
+.proc-doc h3{font-family:"Outfit","Plus Jakarta Sans",sans-serif;font-size:1.5rem;font-weight:700;color:var(--gold);margin:26px 0 8px}
+.proc-doc ol,.proc-doc ul{padding-left:24px}
+.proc-doc li{margin-bottom:8px}
+.proc-doc .formula{font-size:1.35rem;margin:12px 0}
+.proc-doc .formula .where{font-size:.9rem}
+.proc-doc .formula sub,.proc-doc .formula sup{font-size:.62em}
+.proc-doc .data-table{width:100%;max-width:640px}
+
+/* Procedure: no italics anywhere, headings in the same font family */
+.proc-doc, .proc-doc *{font-style:normal !important}
+
+/* ---- One font everywhere, never italic (meter LCD digits keep their display font) ---- */
+body, body *:not(text[font-family]) {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  font-style: normal !important;
+}
+
+</style>
   <script defer src="hands.js"></script>
   <script defer src="script.js"></script>
 </head>
