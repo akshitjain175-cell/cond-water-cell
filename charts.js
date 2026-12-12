@@ -59,7 +59,6 @@
     if (!canvas) return;
     const labels = rows.length ? rows.map((r) => r.shortLabel) : ['No runs yet'];
     const k25Vals = rows.length ? rows.map((r) => Number(r.k25.toFixed(1))) : [0];
-    const tdsVals = rows.length ? rows.map((r) => Number(r.tds.toFixed(1))) : [0];
 
     if (typeof global.Chart === 'function') {
       if (sampleChartInstance) sampleChartInstance.destroy();
@@ -73,12 +72,6 @@
               data: k25Vals,
               backgroundColor: 'rgba(15, 76, 92, 0.85)',
               borderRadius: 4
-            },
-            {
-              label: 'Estimated TDS (mg/L)',
-              data: tdsVals,
-              backgroundColor: 'rgba(242, 169, 0, 0.88)',
-              borderRadius: 4
             }
           ]
         },
@@ -87,17 +80,17 @@
           maintainAspectRatio: true,
           plugins: {
             legend: { position: 'bottom' },
-            title: { display: true, text: 'Measured Samples vs. TDS' }
+            title: { display: true, text: 'Measured Samples: Conductivity at 25 °C' }
           },
           scales: {
-            y: { beginAtZero: true, title: { display: true, text: 'Value (µS/cm or mg/L)' } }
+            y: { beginAtZero: true, title: { display: true, text: 'κ_25 (µS/cm)' } }
           }
         }
       });
       return;
     }
 
-    drawBarFallback(canvas, labels, k25Vals, tdsVals);
+    drawBarFallback(canvas, labels, k25Vals);
   }
 
   /* ---------- Built-in Canvas fallbacks if offline without Chart.js ---------- */
@@ -148,7 +141,7 @@
     ctx.fillText('ATC κ_25', pad.l + 168, h - 11);
   }
 
-  function drawBarFallback(canvas, labels, k25Vals, tdsVals) {
+  function drawBarFallback(canvas, labels, k25Vals) {
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     const pad = { l: 58, r: 20, t: 34, b: 48 };
@@ -156,14 +149,14 @@
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, w, h);
 
-    const maxVal = Math.max(10, ...k25Vals, ...tdsVals) * 1.15;
+    const maxVal = Math.max(10, ...k25Vals) * 1.15;
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
     ctx.fillStyle = '#0a3440';
     ctx.font = 'bold 12px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Measured Samples: κ_25 & TDS', w / 2, 18);
+    ctx.fillText('Measured Samples: κ_25', w / 2, 18);
 
     drawAxes(ctx, pad, pw, ph, maxVal, labels, true);
 
@@ -173,12 +166,9 @@
     labels.forEach((_, i) => {
       const cx = pad.l + groupW * (i + 0.5);
       const h1 = (k25Vals[i] / maxVal) * ph;
-      const h2 = (tdsVals[i] / maxVal) * ph;
 
       ctx.fillStyle = '#0f4c5c';
-      ctx.fillRect(cx - barW - 2, pad.t + ph - h1, barW, h1);
-      ctx.fillStyle = '#f2a900';
-      ctx.fillRect(cx + 2, pad.t + ph - h2, barW, h2);
+      ctx.fillRect(cx - barW / 2, pad.t + ph - h1, barW, h1);
     });
 
     ctx.font = '11px Segoe UI, sans-serif';
@@ -187,10 +177,6 @@
     ctx.fillRect(pad.l, h - 15, 10, 10);
     ctx.fillStyle = '#1a272d';
     ctx.fillText('κ_25 (µS/cm)', pad.l + 14, h - 6);
-    ctx.fillStyle = '#f2a900';
-    ctx.fillRect(pad.l + 115, h - 15, 10, 10);
-    ctx.fillStyle = '#1a272d';
-    ctx.fillText('TDS (mg/L)', pad.l + 129, h - 6);
   }
 
   function drawAxes(ctx, pad, pw, ph, maxVal, xLabels, centeredBars = false) {

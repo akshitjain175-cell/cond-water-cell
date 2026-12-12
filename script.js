@@ -36,7 +36,7 @@
     busy: false,
     expect: null,
     next: null,
-    mode: 'uS', // 'uS' | 'mS' | 'tds'
+    mode: 'uS', // 'uS' | 'mS'
     voiceOn: true,
     lastSpoken: '',
     pos: { x: 0, y: 0 },
@@ -123,10 +123,6 @@
       };
     }
     return { key: val, ...SAMPLES[val] };
-  }
-
-  function getTdsFactor() {
-    return clampNum($('tdsFactorInput').value, 0.45, 0.90, 0.64);
   }
 
   function getReplicates() {
@@ -287,7 +283,6 @@
 
     let dispVal = meterKappa;
     if (S.mode === 'mS') dispVal = meterKappa / 1000;
-    else if (S.mode === 'tds') dispVal = meterKappa * getTdsFactor();
 
     return { rawG, dispVal, meterKappa };
   }
@@ -317,7 +312,7 @@
     $('powerLed').setAttribute('fill', on ? '#4caf50' : '#555');
 
     $('dispMode').textContent = on ? (S.liquid === 'kcl' ? 'CAL' : 'MEAS') : 'OFF';
-    $('dispUnit').textContent = S.mode === 'mS' ? 'mS/cm' : (S.mode === 'tds' ? 'mg/L TDS' : 'µS/cm');
+    $('dispUnit').textContent = S.mode === 'mS' ? 'mS/cm' : 'µS/cm';
   }
 
   setInterval(() => {
@@ -379,7 +374,7 @@
     if (S.busy) return;
     await VHand.pressSvg('svgModeBtn');
     if (!S.power) return;
-    const order = ['uS', 'mS', 'tds'];
+    const order = ['uS', 'mS'];
     S.mode = order[(order.indexOf(S.mode) + 1) % order.length];
     S.curDisplay = 0;
     updateLcdVisuals();
@@ -554,14 +549,6 @@
     }
   }
 
-  function rateWater(tds) {
-    if (tds < 300)  return { label: 'Excellent',    color: '#2e7d32' };
-    if (tds < 500)  return { label: 'Good (BIS)',   color: '#558b2f' };
-    if (tds < 900)  return { label: 'Fair',         color: '#ef8f00' };
-    if (tds < 2000) return { label: 'Poor (Limit)', color: '#d84315' };
-    return { label: 'Unacceptable', color: '#b71c1c' };
-  }
-
   function renderQuickObs(extraHtml = '') {
     if (!S.currentReadings.length) {
       $('obsQuick').innerHTML = '';
@@ -579,14 +566,11 @@
     clearCtrl();
     const smp = getSample();
     const tp = getTempParams();
-    const kTds = getTdsFactor();
     const n = S.currentReadings.length;
 
     const meanG = S.currentReadings.reduce((a, b) => a + b.rawG, 0) / n;
     const meanKT = S.currentReadings.reduce((a, b) => a + b.kappaT, 0) / n;
     const meanK25 = S.currentReadings.reduce((a, b) => a + b.kappa25, 0) / n;
-    const tds = meanK25 * kTds;
-    const verdict = rateWater(tds);
 
     const entry = {
       id: S.history.length + 1,
@@ -597,9 +581,7 @@
       meanG,
       kT: meanKT,
       k25: meanK25,
-      kTds,
-      tds,
-      verdict
+      k25b: meanK25
     };
     S.history.push(entry);
 
@@ -618,13 +600,12 @@
     const summaryHtml =
       '<div class="note">' +
       '<strong>Mean &kappa;<sub>25</sub>:</strong> ' + meanK25.toFixed(1) + ' &micro;S/cm<br>' +
-      '<strong>TDS (' + kTds.toFixed(2) + ' &times; &kappa;<sub>25</sub>):</strong> ' + tds.toFixed(1) + ' mg/L<br>' +
-      '<strong>Quality:</strong> <span class="verdict-pill" style="background:' + verdict.color + '">' + verdict.label + '</span>' +
+      '<strong>Mean cell constant K:</strong> ' + S.K.toFixed(4) + ' cm<sup>&minus;1</sup>' +
       '</div>';
     renderQuickObs(summaryHtml);
 
     refreshObservationTab();
-    say('Measurement complete for ' + entry.sampleName + '. Mean conductivity is ' + meanK25.toFixed(1) + ' µS/cm and TDS is ' + tds.toFixed(0) + ' mg/L. You can verify your manual calculations, test another sample, or view the Report and Viva Quiz.');
+    say('Measurement complete for ' + entry.sampleName + '. Mean conductivity is ' + meanK25.toFixed(1) + ' µS/cm. You can verify your manual calculations, test another sample, or view the Report and Viva Quiz.');
 
     addButton('Test Another Sample / Temp', async () => {
       if (S.busy) return;
@@ -650,25 +631,21 @@
     const std = getStandard();
     const expectedK = std.kappa25 / S.calG;
     const expectedK25 = last.k25;
-    const expectedTds = last.tds;
 
     const uK = Number($('stuK').value);
     const uK25 = Number($('stuKappa25').value);
-    const uTds = Number($('stuTds').value);
 
     const check = (val, exp) => Number.isFinite(val) && Math.abs(val - exp) / Math.max(0.01, exp) <= 0.03;
 
     const okK = check(uK, expectedK);
     const okK25 = check(uK25, expectedK25);
-    const okTds = check(uTds, expectedTds);
 
     const lines = [
       (okK ? '✓ Cell constant K is correct!' : '✗ K = κ_std / G_std = ' + std.kappa25 + ' / ' + S.calG.toFixed(1) + ' = ' + expectedK.toFixed(3) + ' cm⁻¹'),
-      (okK25 ? '✓ Conductivity κ₂₅ is correct!' : '✗ κ₂₅ = (K × G) / [1 + α(T−25)] = ' + expectedK25.toFixed(1) + ' µS/cm'),
-      (okTds ? '✓ TDS is correct!' : '✗ TDS = k_TDS × κ₂₅ = ' + last.kTds.toFixed(2) + ' × ' + expectedK25.toFixed(1) + ' = ' + expectedTds.toFixed(1) + ' mg/L')
+      (okK25 ? '✓ Conductivity κ₂₅ is correct!' : '✗ κ₂₅ = (K × G) / [1 + α(T−25)] = ' + expectedK25.toFixed(1) + ' µS/cm')
     ];
 
-    if (okK && okK25 && okTds) {
+    if (okK && okK25) {
       unlockBadge('calc', 'Badge Unlocked: Calculation Master!');
     }
 
@@ -680,7 +657,7 @@
     $('obsCountBadge').textContent = String(S.history.length);
     const body = $('fullObsBody');
     if (!S.history.length) {
-      body.innerHTML = '<tr><td colspan="10" class="empty-row">No sample measurements recorded yet. Run the simulation to populate this table.</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" class="empty-row">No sample measurements recorded yet. Run the simulation to populate this table.</td></tr>';
     } else {
       body.innerHTML = S.history.map((r) =>
         '<tr>' +
@@ -691,9 +668,6 @@
         '<td>' + r.meanG.toFixed(1) + '</td>' +
         '<td>' + r.kT.toFixed(1) + '</td>' +
         '<td><strong>' + r.k25.toFixed(1) + '</strong></td>' +
-        '<td>' + r.kTds.toFixed(2) + '</td>' +
-        '<td><strong>' + r.tds.toFixed(1) + '</strong></td>' +
-        '<td><span class="verdict-pill" style="background:' + r.verdict.color + '">' + r.verdict.label + '</span></td>' +
         '</tr>'
       ).join('');
     }
@@ -735,20 +709,19 @@
   $('exportCsvBtn').addEventListener('click', () => {
     const std = getStandard();
     const lines = [
-      ['Experiment', 'Determination of Conductivity & TDS of a Water Sample'],
+      ['Experiment', 'Determination of Conductivity of a Water Sample'],
       ['Student', $('repStudent').value || 'Student'],
       ['Roll No', $('repRoll').value || 'N/A'],
       ['Standard', std.name + ' (' + std.kappa25 + ' uS/cm)'],
       ['Calibrated Cell Constant K (cm^-1)', S.K.toFixed(4)],
       ['Viva Score', S.vivaScore !== null ? S.vivaScore + '/8' : 'Not attempted'],
       [],
-      ['Run #', 'Sample', 'Temp (C)', 'ATC', 'Raw G (uS)', 'Kappa_T (uS/cm)', 'Kappa_25 (uS/cm)', 'k_TDS', 'TDS (mg/L)', 'Quality']
+      ['Run #', 'Sample', 'Temp (C)', 'ATC', 'Raw G (uS)', 'Kappa_T (uS/cm)', 'Kappa_25 (uS/cm)']
     ];
     S.history.forEach((r) => {
       lines.push([
         r.id, r.sampleName, r.T.toFixed(1), r.atc ? 'ON' : 'OFF',
-        r.meanG.toFixed(2), r.kT.toFixed(2), r.k25.toFixed(2),
-        r.kTds.toFixed(2), r.tds.toFixed(2), r.verdict.label
+        r.meanG.toFixed(2), r.kT.toFixed(2), r.k25.toFixed(2)
       ]);
     });
     const csv = lines.map((row) => row.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
@@ -780,7 +753,7 @@
 <strong>Standard:</strong> ${escapeHtml(std.name)} (${std.kappa25} &micro;S/cm) &nbsp;|&nbsp;
 <strong>Cell Constant K:</strong> ${S.K.toFixed(4)} cm<sup>-1</sup> &nbsp;|&nbsp;
 <strong>Viva Score:</strong> ${S.vivaScore !== null ? S.vivaScore + ' / 8' : 'Not attempted'}</div>
-<table><thead><tr><th>#</th><th>Sample</th><th>Temp (&deg;C)</th><th>ATC</th><th>Raw G (&micro;S)</th><th>&kappa;<sub>T</sub></th><th>&kappa;<sub>25</sub></th><th>k<sub>TDS</sub></th><th>TDS (mg/L)</th><th>Quality</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+<table><thead><tr><th>#</th><th>Sample</th><th>Temp (&deg;C)</th><th>ATC</th><th>Raw G (&micro;S)</th><th>&kappa;<sub>T</sub></th><th>&kappa;<sub>25</sub></th></tr></thead><tbody>${rowsHtml}</tbody></table>
 <div class="charts"><img src="${img1}" alt="Temperature Curve"><img src="${img2}" alt="Sample Comparison"></div>
 </body></html>`;
     downloadBlob(doc, 'conductivity_lab_report.html', 'text/html;charset=utf-8;');
@@ -817,11 +790,11 @@
         exp: 'Conductivity κ = K × G has units of S/cm, typically expressed in µS/cm or mS/cm.'
       },
       {
-        q: '2. Why do we calibrate a conductivity cell with 0.01 M KCl (1413 µS/cm at 25 °C) before testing a sample?',
+        q: '2. Why do we calibrate a conductivity cell with 0.01 M KCl (1412 µS/cm at 25 °C) before testing a sample?',
         opts: [
           'To neutralize acidic ions in the sample',
           'To determine the exact cell constant K = κ_std / G_measured',
-          'To increase the TDS of the water sample',
+          'To increase the conductivity of the water sample',
           'To convert AC current into DC current'
         ],
         ans: 1,
@@ -875,13 +848,13 @@
           'To increase the cell constant tenfold'
         ],
         ans: 1,
-        exp: 'Even trace 0.01 M KCl residue dramatically spikes the conductivity of low-TDS samples like RO or rainwater.'
+        exp: 'Even trace 0.01 M KCl residue dramatically spikes the conductivity of low-conductivity samples like RO or rainwater.'
       },
       {
-        q: '8. According to BIS IS 10500:2012, what is the acceptable drinking water limit for TDS?',
-        opts: ['≤ 50 mg/L', '≤ 500 mg/L (max permissible 2000 mg/L)', '≤ 5000 mg/L', '≥ 2500 mg/L'],
+        q: '8. As per the manual, within what range should the measured cell resistance lie for accurate conductivity readings?',
+        opts: ['0.1 Ω to 1 Ω', '10 Ω to 1 MΩ', '10 MΩ to 100 MΩ', 'Any value works equally well'],
         ans: 1,
-        exp: 'BIS IS 10500 specifies 500 mg/L as the acceptable limit and 2000 mg/L as the permissible limit in the absence of an alternate source.'
+        exp: 'Inaccuracy creeps in if the resistance is too high or too low, so the cell constant is chosen to keep it between about 10 Ω and 1 MΩ.'
       }
     ];
   }
@@ -1030,8 +1003,7 @@
   });
 
   ['customStdName', 'customStdKappa', 'cellLength', 'cellArea', 'cellDrift',
-   'alphaInput', 'atcToggle', 'customSmpName', 'customSmpKappa', 'customSmpColor',
-   'tdsFactorInput'].forEach((id) => {
+   'alphaInput', 'atcToggle', 'customSmpName', 'customSmpKappa', 'customSmpColor'].forEach((id) => {
     $(id).addEventListener('input', syncVisualBadges);
     $(id).addEventListener('change', syncVisualBadges);
   });

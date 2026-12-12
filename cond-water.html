@@ -81,7 +81,7 @@ body, body *:not(text[font-family]) {
       <div class="vlab-logo" aria-hidden="true">VL</div>
       <div>
         <span class="vlab-kicker">Virtual Chemistry Lab &bull; Physical &amp; Analytical Chemistry</span>
-        <h1>Determination of Conductivity &amp; TDS of a Water Sample</h1>
+        <h1>Determination of Conductivity of a Water Sample</h1>
       </div>
     </div>
 
@@ -181,15 +181,7 @@ body, body *:not(text[font-family]) {
             </p>
           </article>
 
-          <article class="eli5-card">
-            <div class="eli5-num">4</div>
-            <h3>What's Left in the Pan? (TDS)</h3>
-            <p>
-              If you boiled 1 liter of water until every drop evaporated, the tiny heap of minerals left at the bottom
-              is called <strong>TDS (Total Dissolved Solids)</strong>. Higher conductivity means more hidden minerals inside your glass!
-            </p>
-          </article>
-        </div>
+          </div>
 
         <!-- Interactive ELI5 Ion Pool Playground -->
         <div class="ion-playground">
@@ -219,9 +211,8 @@ body, body *:not(text[font-family]) {
         <h2>Formal Aim &amp; Lab Kit</h2>
         <p class="lead">
           To determine the <strong>electrical conductivity (&kappa;)</strong>, <strong>cell constant (K)</strong>,
-          temperature-compensated conductivity (<strong>&kappa;<sub>25</sub></strong>), and
-          <strong>Total Dissolved Solids (TDS)</strong> of given or custom water samples using a digital conductivity meter,
-          and to evaluate water quality against BIS/WHO standards.
+          temperature-compensated conductivity (<strong>&kappa;<sub>25</sub></strong>) of given or custom water samples using a digital conductivity meter
+          calibrated with a standard KCl solution.
         </p>
 
         <div class="two-col">
@@ -237,7 +228,7 @@ body, body *:not(text[font-family]) {
           <div class="info-box">
             <h3>Apparatus on Your Virtual Bench</h3>
             <ul>
-              <li>Digital Conductivity / TDS Meter with clickable <code>PWR</code>, <code>MODE</code>, <code>CAL</code>, and <code>ATC</code> buttons</li>
+              <li>Digital Conductivity Meter with clickable <code>PWR</code>, <code>MODE</code>, <code>CAL</code>, and <code>ATC</code> buttons</li>
               <li>Platinized Platinum Conductivity Cell (<em>K</em> = 0.1, 1.0, 10 cm<sup>&minus;1</sup> or custom <em>l/A</em>)</li>
               <li>Thermostatic Water Bath (5 &deg;C &ndash; 60 &deg;C)</li>
               <li>Standard KCl Solutions &amp; Distilled Water Wash Station</li>
@@ -361,26 +352,7 @@ body, body *:not(text[font-family]) {
           </article>
 
           <article class="theory-block">
-            <h3>5. TDS Correlation (EC &harr; TDS)</h3>
-            <p>
-              Total Dissolved Solids (mg/L or ppm) is estimated directly from the 25 &deg;C-compensated conductivity:
-            </p>
-            <div class="formula">
-              <span class="var">TDS</span> <span class="op">=</span>
-              <span class="const">k</span><sub>TDS</sub> <span class="op">&times;</span>
-              <span class="var">&kappa;</span><sub class="fsub">25</sub>
-              <span class="unit">(mg/L)</span>
-            </div>
-            <div class="formula-legend">
-              <span><strong>k<sub>TDS</sub> = 0.55</strong> NaCl water</span>
-              <span><strong>0.64</strong> Mixed freshwater</span>
-              <span><strong>0.75</strong> Hard / sulfate water</span>
-            </div>
-            <div class="worked-ex">Example: If <em>&kappa;<sub>25</sub></em> = 500 &mu;S/cm and <em>k<sub>TDS</sub></em> = 0.64, then <strong>TDS = 320 mg/L</strong>.</div>
-          </article>
-
-          <article class="theory-block">
-            <h3>6. Standard KCl Values &amp; BIS/WHO Quality</h3>
+            <h3>5. Standard KCl Values</h3>
             <table class="data-table compact">
               <thead>
                 <tr><th>KCl Standard (25 &deg;C)</th><th>&kappa;<sub>25</sub> (&mu;S/cm)</th></tr>
@@ -391,18 +363,7 @@ body, body *:not(text[font-family]) {
                 <tr><td>0.1 M KCl</td><td>12,880</td></tr>
               </tbody>
             </table>
-            <table class="data-table compact mt-sm">
-              <thead>
-                <tr><th>TDS (mg/L)</th><th>&kappa;<sub>25</sub> (&mu;S/cm)</th><th>Water Quality (WHO/BIS)</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>&lt; 300</td><td>&lt; 470</td><td>Excellent (Ideal Drinking)</td></tr>
-                <tr><td>300 &ndash; 500</td><td>470 &ndash; 780</td><td>Good (BIS Acceptable Limit)</td></tr>
-                <tr><td>500 &ndash; 900</td><td>780 &ndash; 1400</td><td>Fair (Usable)</td></tr>
-                <tr><td>900 &ndash; 2000</td><td>1400 &ndash; 3125</td><td>Poor (BIS Max Permissible &le; 2000 mg/L)</td></tr>
-                <tr><td>&gt; 2000</td><td>&gt; 3125</td><td>Unacceptable / Brackish</td></tr>
-              </tbody>
-            </table>
+
           </article>
         </div>
       </div>
@@ -524,7 +485,7 @@ body, body *:not(text[font-family]) {
 
             <!-- Digital Conductivity Meter -->
             <g id="meter">
-              <title>Digital Conductivity / TDS Meter (Click panel buttons to operate)</title>
+              <title>Digital Conductivity Meter (Click panel buttons to operate)</title>
               <rect x="24" y="168" width="186" height="162" rx="10" fill="#2f3e46" stroke="#1b262c" stroke-width="2"/>
               <rect x="34" y="178" width="166" height="142" rx="6" fill="#354f52"/>
               <!-- LCD Display -->
@@ -542,7 +503,7 @@ body, body *:not(text[font-family]) {
                 <text x="61" y="286" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">PWR</text>
               </g>
               <g id="svgModeBtn" class="svg-btn">
-                <title>Switch Unit (&micro;S/cm, mS/cm, TDS mg/L)</title>
+                <title>Switch Unit (&micro;S/cm, mS/cm)</title>
                 <rect x="83" y="272" width="34" height="22" rx="4" fill="#0f4c5c"/>
                 <text x="100" y="286" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">MODE</text>
               </g>
@@ -557,7 +518,7 @@ body, body *:not(text[font-family]) {
                 <text x="176" y="286" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">ATC</text>
               </g>
               <circle id="powerLed" cx="48" cy="309" r="4" fill="#555"/>
-              <text x="122" y="312" text-anchor="middle" font-size="9.5" font-weight="600" fill="#cad2c5">DIGITAL EC / TDS METER</text>
+              <text x="122" y="312" text-anchor="middle" font-size="9.5" font-weight="600" fill="#cad2c5">DIGITAL CONDUCTIVITY METER</text>
               <!-- BNC Connector -->
               <rect x="210" y="246" width="8" height="14" rx="2" fill="#90a4ae"/>
             </g>
@@ -757,12 +718,8 @@ body, body *:not(text[font-family]) {
                 </div>
               </div>
 
-              <!-- TDS Conversion & Replicates -->
+              <!-- Replicates -->
               <div class="sub-fields two-mini">
-                <div class="field">
-                  <label for="tdsFactorInput">TDS Factor (<em>k<sub>TDS</sub></em>)</label>
-                  <input id="tdsFactorInput" type="number" min="0.45" max="0.90" step="0.01" value="0.64" title="0.55 NaCl, 0.64 Mixed, 0.75 Hard/Sulfate">
-                </div>
                 <div class="field">
                   <label for="repInput">Replicates per Sample</label>
                   <input id="repInput" type="number" min="1" max="5" step="1" value="3">
@@ -786,11 +743,7 @@ body, body *:not(text[font-family]) {
                 <label for="stuKappa25">Your &kappa;<sub>25</sub> (&micro;S/cm)</label>
                 <input id="stuKappa25" type="number" step="0.1" placeholder="e.g. 540.0">
               </div>
-              <div class="field">
-                <label for="stuTds">Your TDS (mg/L)</label>
-                <input id="stuTds" type="number" step="0.1" placeholder="e.g. 345.6">
-              </div>
-            </div>
+                          </div>
             <button id="checkCalcBtn" class="btn-secondary mt-sm" type="button">Check My Calculations</button>
             <div id="calcFeedback" class="calc-feedback"></div>
           </details>
@@ -852,13 +805,10 @@ body, body *:not(text[font-family]) {
                 <th>Raw <em>G</em> (&micro;S)</th>
                 <th>&kappa;<sub>T</sub> (&micro;S/cm)</th>
                 <th>&kappa;<sub>25</sub> (&micro;S/cm)</th>
-                <th><em>k<sub>TDS</sub></em></th>
-                <th>TDS (mg/L)</th>
-                <th>Water Quality</th>
               </tr>
             </thead>
             <tbody id="fullObsBody">
-              <tr><td colspan="10" class="empty-row">No sample measurements recorded yet. Run the simulation to populate this table.</td></tr>
+              <tr><td colspan="7" class="empty-row">No sample measurements recorded yet. Run the simulation to populate this table.</td></tr>
             </tbody>
           </table>
         </div>
@@ -873,8 +823,8 @@ body, body *:not(text[font-family]) {
             </div>
           </div>
           <div class="chart-card">
-            <h3>Tested Samples Comparison (&kappa;<sub>25</sub> &amp; TDS)</h3>
-            <p class="muted small-note">Compares your measured samples against BIS Drinking Water limits.</p>
+            <h3>Tested Samples Comparison (&kappa;<sub>25</sub>)</h3>
+            <p class="muted small-note">Compares the temperature-compensated conductivity of your measured samples.</p>
             <div class="canvas-wrap">
               <canvas id="sampleChart" width="520" height="270"></canvas>
             </div>
@@ -919,12 +869,8 @@ body, body *:not(text[font-family]) {
       <div class="card">
         <h2>Standard References &amp; Citations</h2>
         <ol class="ref-list">
-          <li><strong>APHA (2023).</strong> <em>Standard Methods for the Examination of Water and Wastewater</em>, Method 2510 B: Conductivity (Laboratory Method), 24th Edition, American Public Health Association.</li>
-          <li><strong>Bureau of Indian Standards (BIS).</strong> <em>IS 3025 (Part 14): Methods of Sampling and Test (Physical and Chemical) for Water and Wastewater — Specific Conductance</em>.</li>
-          <li><strong>Bureau of Indian Standards (BIS).</strong> <em>IS 10500:2012 — Drinking Water Specification</em> (Acceptable TDS &le; 500 mg/L; Permissible limit &le; 2000 mg/L).</li>
-          <li><strong>World Health Organization (WHO).</strong> <em>Guidelines for Drinking-water Quality</em>, 4th Edition — Palatability &amp; Total Dissolved Solids Ratings.</li>
-          <li><strong>IUPAC / NIST.</strong> Primary Potassium Chloride (KCl) Conductivity Standards at 25 &deg;C (0.001 M: 146.9 &mu;S/cm; 0.01 M: 1,412 &mu;S/cm; 0.1 M: 12,880 &mu;S/cm).</li>
-          <li><strong>Atkins, P., &amp; de Paula, J.</strong> <em>Atkins' Physical Chemistry</em> — Ionic Mobility, Molar Conductivity &amp; Kohlrausch's Law.</li>
+          <li><strong>Bureau of Indian Standards (BIS).</strong> <em>IS 10500: Drinking Water &mdash; Specification</em>.</li>
+          <li><strong>Indian Institute of Technology Delhi, Department of Civil Engineering.</strong> <em>CEL212 Environmental Engineering, Laboratory Experiment 1: pH, Conductivity and Turbidity</em> (Lab Manual Report, Second Semester 2011&ndash;2012).</li>
         </ol>
       </div>
     </section>
