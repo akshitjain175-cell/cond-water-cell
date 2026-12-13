@@ -70,6 +70,57 @@ body, body *:not(text[font-family]) {
   font-style: normal !important;
 }
 
+
+/* ================= Virtual Labs portal theme: white, blue + black text, left vertical tabs ================= */
+:root{--bg-deep:#fff;--bg-surface:#f6f9fc;--glass:#fff;--glass-light:#f5f8fb;--border-glass:#d9e2ea;--border-strong:rgba(27,143,203,.4);
+ --ink:#1d2733;--ink-soft:#33414f;--muted:#5d6b78;--aqua:#1b8fcb;--teal:#1b8fcb;--teal-dark:#0b4f7a;--gold:#ff6a00;--gold-deep:#d95a00;
+ --gold-soft:rgba(255,106,0,.12);--success:#1e8e3e;--danger:#d93025;--shadow-lg:0 6px 22px rgba(20,50,80,.12);--shadow-glow:none}
+body{background:#fff !important;color:var(--ink);display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;min-height:100vh}
+.vlab-header{grid-column:1/-1;position:static !important;background:#fff !important;border-bottom:5px solid #ff6a00 !important;backdrop-filter:none !important;box-shadow:none}
+.vlab-brand h1,.vlab-header h1{color:#1b8fcb !important}
+.vlab-kicker{color:#5d6b78 !important}
+.vlab-logo{background:#1b8fcb !important;color:#fff !important}
+.vlab-tabs{grid-column:1;grid-row:2;display:flex !important;flex-direction:column;align-items:stretch;justify-content:flex-start !important;gap:2px;
+ background:#fff !important;border:0 !important;border-right:1px solid #e1e8ee !important;padding:18px 10px;position:sticky;top:0;max-height:100vh;overflow-y:auto;overflow-x:hidden}
+.tab-btn{text-align:left;justify-content:flex-start;color:#1b8fcb !important;background:transparent !important;border:0 !important;border-radius:8px;
+ font-weight:700;font-size:1rem;text-transform:none !important;letter-spacing:0 !important;white-space:normal;padding:12px 14px;box-shadow:none}
+.tab-btn:hover{background:#eaf5fb !important;color:#0b4f7a !important}
+.tab-btn.active{color:#ff6a00 !important;background:#fff3ea !important;box-shadow:inset 4px 0 #ff6a00 !important}
+main.portal-container{grid-column:2;grid-row:2;min-width:0}
+.btn-outline{color:#1b8fcb !important;border-color:#1b8fcb !important;background:#fff !important}
+.btn-primary,#ctrl button{background:#1b8fcb !important;color:#fff !important}
+.btn-primary:hover,#ctrl button:hover{background:#0b4f7a !important}
+.btn-secondary,#ctrl button.btn-secondary{background:#fff !important;color:#1b8fcb !important;border:1px solid #1b8fcb !important}
+.card,.card h2,.manual-hero h2,.proc-doc h2{color:#1b8fcb !important}
+.card{background:#fff;border:1px solid #d9e2ea}
+.manual-hero{background:linear-gradient(135deg,#eaf5fb,#fff) !important;border:1px solid #d9e2ea !important}
+.manual-hero .lead{color:#33414f !important}
+.proc-doc h3{color:#1b8fcb !important}
+h3,h4,.eli5-card h3{color:#1d2733}
+.stepper-bar{background:#f4f8fb !important}
+.step-pill{color:#33414f}
+.step-pill.active{background:#1b8fcb !important;color:#fff !important}
+.theory-block,.eli5-card,.ion-playground{background:#f6f9fc !important;border-color:#d9e2ea !important}
+.eli5-readout{color:#1d2733 !important}
+.formula{background:#eef6fb !important;color:#1d2733 !important;border-color:#cfe3f0 !important}
+.formula .const{color:#d95a00 !important}.formula .op,.formula-legend span{color:#33414f !important}.formula .fnum,.math-inline{color:#1d2733 !important}
+.worked-ex{background:#eaf7ef !important;color:#0f5132 !important}
+.config-box{background:#f6f9fc !important;border-color:#d9e2ea !important}
+.config-box select,.report-meta-form input,.config-box input{background:#fff !important;color:#1d2733 !important;border:1px solid #b8c7d4}
+.chk-label{color:#1d2733 !important}
+.quick-obs table{background:#fff !important;color:#1d2733 !important}
+.data-table th{background:#1b8fcb !important;color:#fff !important}
+.data-table td{color:#1d2733}
+.app-card{background:#f6f9fc !important}
+.app-card p{color:#33414f}
+.tray-wrap{background:#f6f9fc !important}
+.chip{background:#e3f3e8 !important;color:#1d2733}
+.hint-btn{background:#fff !important}
+.hint-btn.shine{background:#ff6a00 !important;color:#fff !important}
+.hint-box{background:#fff3ea !important;color:#1d2733}
+.muted{color:#5d6b78}
+@media(max-width:820px){body{grid-template-columns:1fr}.vlab-tabs{grid-column:1;flex-direction:row !important;overflow-x:auto;max-height:none;position:static;border-right:0 !important;border-bottom:1px solid #e1e8ee !important}
+ main.portal-container{grid-column:1;grid-row:3}}
 </style>
   <script defer src="hands.js"></script>
   <script defer src="script.js"></script>
