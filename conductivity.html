@@ -125,7 +125,6 @@ h3,h4,.eli5-card h3{color:#1d2733}
 /* ---- Fix: leftover light text from the old dark design ---- */
 .mastery-title,.ion-controls h3,.viva-q h4,.proc-list strong,.ref-list strong,.eli5-card strong,.worked-ex strong,#msg,.card h3,.theory-block h3{color:#1d2733 !important}
 .eli5-card p,.manual-hero .lead,.eli5-card li{color:#33414f !important}
-.eli5-card:nth-child(2) .eli5-num{color:#8a5a00 !important}
 .formula .var{color:#1d2733 !important}.formula .unit{color:#33414f !important}
 .btn-mini{color:#1d2733 !important;background:#f1f1f1 !important;border:1px solid #c9c9c9 !important}
 .viva-opt:hover{color:#1d2733 !important;background:#f1f1f1 !important}
@@ -133,9 +132,22 @@ h3,h4,.eli5-card h3{color:#1d2733}
 .instruction-box{background:#f6f6f6 !important;border-color:#dcdcdc !important}
 .viva-lock-box{background:#f6f6f6 !important;color:#33414f !important}
 .viva-exp{color:#33414f}
+
+/* ---- Round meter keys + pretest gate ---- */
+.svg-btn:hover circle{filter:brightness(1.18)}.svg-btn.pressed circle{filter:brightness(1.6)}
+.gate-msg{background:#fff3ea;border-left:4px solid #ff6a00;padding:10px 14px;border-radius:8px;color:#33414f;font-weight:600}
+
+/* ---- Consistency (blue/orange scheme): dark text for bold, blue headings, one muted grey, orange only as accent ---- */
+.tab-panel :is(strong,b):not(.bench-card *):not(.manual-chip *){color:#1d2733 !important}
+.tab-panel :is(em,sub,sup,.arrow,.where,small):not(.bench-card *):not(.pill *):not(th *){color:inherit !important}
+.tab-panel .eli5-num{color:#1b8fcb !important;background:#eaf5fb !important;border-color:#b8d9ea !important}
+.eli5-card{border-top-color:#1b8fcb !important}
+.worked-ex{color:#33414f !important}
+.vlab-kicker,.tab-panel .muted,.tab-panel .small-note,.tab-panel small,.tab-panel .m-chip{color:#33414f !important}
 </style>
   <script defer src="hands.js"></script>
   <script defer src="script.js"></script>
+  <script defer src="pretest.js"></script>
 </head>
 <body>
   <!-- Virtual Labs Portal Top Bar -->
@@ -164,7 +176,8 @@ h3,h4,.eli5-card h3{color:#1d2733}
     <button class="tab-btn active" data-tab="aim" type="button">&#128214; Lab Manual (Start Here)</button>
     <button class="tab-btn" data-tab="theory" type="button">Formulas &amp; Deep Theory</button>
     <button class="tab-btn" data-tab="procedure" type="button">Procedure</button>
-    <button class="tab-btn" data-tab="simulation" type="button">&#129514; Simulation</button>
+    <button class="tab-btn" data-tab="pretest" type="button">Pretest</button>
+    <button class="tab-btn" data-tab="simulation" type="button">&#129514; Simulation <span id="simLockBadge" class="badge badge-lock">&#128274;</span></button>
     <button class="tab-btn" data-tab="observations" type="button">
       Observations &amp; Graph <span id="obsCountBadge" class="badge">0</span>
     </button>
@@ -473,6 +486,21 @@ h3,h4,.eli5-card h3{color:#1d2733}
       </div>
     </section>
 
+    <section id="tab-pretest" class="tab-panel">
+      <div class="card">
+        <h2>Pretest</h2>
+        <p class="lead">Answer these 10 questions on the theory. You must score <strong>more than 6 out of 10</strong> (at least 7) to unlock the Simulation.</p>
+        <p id="pretestGate" class="gate-msg hidden"></p>
+        <form id="pretestForm"></form>
+        <div class="ctrl-row mt-md">
+          <button id="submitPretestBtn" class="btn-primary" type="button">Submit Answers</button>
+          <button id="retryPretestBtn" class="btn-secondary hidden" type="button">Retry</button>
+        </div>
+        <div id="pretestResult" class="viva-result hidden"></div>
+        <div class="ctrl-row mt-sm"><button id="goSimFromPretestBtn" class="btn-primary hidden" type="button">Start the Simulation &rarr;</button></div>
+      </div>
+    </section>
+
     <!-- ==================== 4. SIMULATION TAB ==================== -->
     <section id="tab-simulation" class="tab-panel">
       <!-- Explorer Mastery Bar to encourage testing multiple samples & variations -->
@@ -549,39 +577,41 @@ h3,h4,.eli5-card h3{color:#1d2733}
             <!-- Digital Conductivity Meter -->
             <g id="meter">
               <title>Digital Conductivity Meter (Click panel buttons to operate)</title>
-              <rect x="24" y="168" width="186" height="162" rx="10" fill="#2f3e46" stroke="#1b262c" stroke-width="2"/>
-              <rect x="34" y="178" width="166" height="142" rx="6" fill="#354f52"/>
+              <rect x="40" y="328" width="28" height="5" rx="2" fill="#6b7780"/>
+              <rect x="166" y="328" width="28" height="5" rx="2" fill="#6b7780"/>
+              <rect x="24" y="168" width="186" height="162" rx="22" fill="#e9edf1" stroke="#9aa5ae" stroke-width="2"/>
+              <rect x="86" y="160" width="62" height="9" rx="4" fill="#9aa5ae"/>
+              <rect x="34" y="178" width="166" height="92" rx="12" fill="#263238"/>
               <!-- LCD Display -->
-              <rect x="42" y="186" width="150" height="76" rx="5" fill="#1d2b1f" id="lcdBg"/>
+              <rect x="42" y="186" width="150" height="76" rx="6" fill="#1d2b1f" id="lcdBg"/>
               <text id="dispMode" x="50" y="200" font-size="9" font-family="Consolas, monospace" fill="#8fa88e">OFF</text>
               <text id="dispAtc" x="184" y="200" text-anchor="end" font-size="9" font-family="Consolas, monospace" fill="#8fa88e">ATC:ON</text>
               <text id="disp" x="117" y="232" text-anchor="middle" font-size="27" font-weight="700" font-family="Consolas, monospace" fill="#5e725c">----</text>
               <text id="dispUnit" x="117" y="248" text-anchor="middle" font-size="10.5" font-family="Consolas, monospace" fill="#5e725c">&micro;S/cm</text>
               <text id="dispSub" x="117" y="258" text-anchor="middle" font-size="8.5" font-family="Consolas, monospace" fill="#5e725c">K=1.000 | 25.0&deg;C</text>
-
-              <!-- On-meter clickable buttons -->
+              <!-- Round panel keys -->
               <g id="svgPowerBtn" class="svg-btn">
                 <title>Power ON / OFF</title>
-                <rect x="44" y="272" width="34" height="22" rx="4" fill="#d32f2f"/>
-                <text x="61" y="286" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">PWR</text>
+                <circle cx="62" cy="292" r="14" fill="#d32f2f" stroke="#00000033" stroke-width="1.5"/>
+                <text x="62" y="294.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">PWR</text>
               </g>
               <g id="svgModeBtn" class="svg-btn">
                 <title>Switch Unit (&micro;S/cm, mS/cm)</title>
-                <rect x="83" y="272" width="34" height="22" rx="4" fill="#0f4c5c"/>
-                <text x="100" y="286" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">MODE</text>
+                <circle cx="100" cy="292" r="14" fill="#37474f" stroke="#00000033" stroke-width="1.5"/>
+                <text x="100" y="294.6" text-anchor="middle" font-size="6.8" font-weight="700" fill="#fff">MODE</text>
               </g>
               <g id="svgCalBtn" class="svg-btn">
                 <title>Calibrate in KCl standard</title>
-                <rect x="122" y="272" width="34" height="22" rx="4" fill="#f2a900"/>
-                <text x="139" y="286" text-anchor="middle" font-size="8.5" font-weight="700" fill="#221900">CAL</text>
+                <circle cx="138" cy="292" r="14" fill="#f2a900" stroke="#00000033" stroke-width="1.5"/>
+                <text x="138" y="294.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="#221900">CAL</text>
               </g>
               <g id="svgAtcBtn" class="svg-btn">
                 <title>Toggle Automatic Temperature Compensation</title>
-                <rect x="161" y="272" width="30" height="22" rx="4" fill="#52796f"/>
-                <text x="176" y="286" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">ATC</text>
+                <circle cx="176" cy="292" r="14" fill="#2e7d6b" stroke="#00000033" stroke-width="1.5"/>
+                <text x="176" y="294.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">ATC</text>
               </g>
-              <circle id="powerLed" cx="48" cy="309" r="4" fill="#555"/>
-              <text x="122" y="312" text-anchor="middle" font-size="9.5" font-weight="600" fill="#cad2c5">DIGITAL CONDUCTIVITY METER</text>
+              <circle id="powerLed" cx="46" cy="318" r="4" fill="#555"/>
+              <text x="124" y="321" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4a5560">CONDUCTIVITY METER</text>
               <!-- BNC Connector -->
               <rect x="210" y="246" width="8" height="14" rx="2" fill="#90a4ae"/>
             </g>
