@@ -125,6 +125,8 @@
     return { key: val, ...SAMPLES[val] };
   }
 
+  window.__labInfo = () => ({ std: getStandard(), cell: getCell(), tp: getTempParams(), smp: getSample() });
+
   function getReplicates() {
     return Math.round(clampNum($('repInput').value, 1, 5, 3));
   }
@@ -261,7 +263,7 @@
 
   /* -------------------- Physics & Live Meter Loop -------------------- */
   function computeTargets() {
-    if (!S.power || !S.liquid) return { rawG: 0, dispVal: 0 };
+    if (!S.power || !S.liquid) { window.__micro = null; return { rawG: 0, dispVal: 0 }; }
 
     const cell = getCell();
     const std = getStandard();
@@ -278,6 +280,7 @@
       if (tp.atc) atcDivisor = 1 + tp.alpha * (tp.T - 25);
     }
 
+    window.__micro = { liquid: S.liquid, kappa: trueKappaT, T: tp.T, alpha: tp.alpha };
     const rawG = trueKappaT / cell.trueK;          // True conductance in µS
     const meterKappa = (rawG * S.K) / atcDivisor;  // Meter reading in µS/cm
 
@@ -934,9 +937,9 @@
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
   $('goToSimBtn').addEventListener('click', () => switchTab('simulation'));
-  $('startLabFromManualBtn').addEventListener('click', () => switchTab('simulation'));
-  $('startLabBottomBtn').addEventListener('click', () => switchTab('simulation'));
-  $('goToTheoryBtn').addEventListener('click', () => switchTab('theory'));
+  $('startLabFromManualBtn')?.addEventListener('click', () => switchTab('simulation'));
+  $('startLabBottomBtn')?.addEventListener('click', () => switchTab('simulation'));
+  $('goToTheoryBtn')?.addEventListener('click', () => switchTab('theory'));
 
   /* -------------------- Interactive ELI5 Ion Pool -------------------- */
   function renderEli5Pool() {
