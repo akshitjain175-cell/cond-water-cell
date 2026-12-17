@@ -1039,5 +1039,6 @@
   drawProbe(0, 0);
   updateLcdVisuals();
   syncVisualBadges();
+ // unlockViva();
   stepIntro();
 })();
