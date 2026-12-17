@@ -37,6 +37,7 @@
   /* Gate: block every route into the Simulation until the pretest is passed (capture phase runs before script.js) */
   document.addEventListener('click', (e) => {
     if (passed) return;
+    //return;
     const t = e.target.closest && e.target.closest('.tab-btn[data-tab="simulation"], #goToSimBtn, #startLabFromManualBtn, #startLabBottomBtn');
     if (!t) return;
     e.preventDefault(); e.stopImmediatePropagation();
